@@ -2,31 +2,37 @@ import { Client, GatewayIntentBits } from 'discord.js';
 import http from 'node:http';
 
 const port = process.env.PORT || 3000;
-http.createServer((req, res) => {
-  res.writeHead(200);
-  res.end('OK');
-}).listen(port);
+const CHANNEL_ID = process.env.CHANNEL_ID;
+let purchases = [];
 
-const CHANNEL_ID = process.env.DISCORD_TOKEN;
-const API_URL = 'https://store.novomc.fun/api/purchases';
-const SECRET = process.env.PURCHASE_SECRET;
+http.createServer((req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Content-Type', 'application/json');
+
+  if (req.url === '/purchases' && req.method === 'GET') {
+    res.writeHead(200);
+    return res.end(JSON.stringify({ purchases }));
+  }
+
+  res.writeHead(200);
+  res.end(JSON.stringify({ status: 'OK' }));
+}).listen(port);
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent],
 });
 
-client.on('messageCreate', async (msg) => {
+client.on('messageCreate', (msg) => {
   if (msg.author.bot || msg.channelId !== CHANNEL_ID) return;
   const parts = msg.content.split('|').map((s) => s.trim());
-  if (parts.length < 2) return;
+  if (parts.length < 2 || !parts[0] || !parts[1]) return;
 
-  await fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-purchase-secret': SECRET },
-    body: JSON.stringify({ buyer: parts[0], item: parts[1] }),
+  purchases.unshift({
+    buyer: parts[0].slice(0, 32),
+    item: parts[1].slice(0, 64),
+    at: Date.now(),
   });
+  purchases = purchases.slice(0, 15);
 });
 
-console.log('Token present:', Boolean(process.env.DISCORD_TOKEN));
-console.log('Token-like variables:', Object.keys(process.env).filter((k) => k.includes('TOKEN')));
 client.login(process.env.DISCORD_TOKEN);
