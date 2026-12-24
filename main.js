@@ -27,4 +27,5 @@ client.on('messageCreate', async (msg) => {
   });
 });
 
+console.log('Token present:', Boolean(process.env.DISCORD_TOKEN));
 client.login(process.env.DISCORD_TOKEN);
