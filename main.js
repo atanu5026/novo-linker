@@ -1,8 +1,15 @@
 import { Client, GatewayIntentBits } from 'discord.js';
+import http from 'node:http';
 
-const CHANNEL_ID = '1585498811084701696';
+const port = process.env.PORT || 3000;
+http.createServer((req, res) => {
+  res.writeHead(200);
+  res.end('OK');
+}).listen(port);
+
+const CHANNEL_ID = process.env.DISCORD_TOKEN;
 const API_URL = 'https://store.novomc.fun/api/purchases';
-const SECRET = process.env.PURCHASE_SECRET || 'novo_secret_123';
+const SECRET = process.env.PURCHASE_SECRET;
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent],
