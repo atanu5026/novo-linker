@@ -28,4 +28,5 @@ client.on('messageCreate', async (msg) => {
 });
 
 console.log('Token present:', Boolean(process.env.DISCORD_TOKEN));
+console.log('Token-like variables:', Object.keys(process.env).filter((k) => k.includes('TOKEN')));
 client.login(process.env.DISCORD_TOKEN);
