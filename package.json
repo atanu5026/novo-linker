@@ -1,0 +1,12 @@
+{
+  "name": "novo-linker",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.3"
+  }
+}
